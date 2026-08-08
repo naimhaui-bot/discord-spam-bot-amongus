@@ -1,10 +1,11 @@
-# Discord Spam Bot (ඞ)
+# Discord Spam Bot (ඞ) - Version User Install
 
-Ce bot Discord permet d'envoyer le caractère "ඞ" (Among Us) 2000 fois en une seule commande `/spam`.
+Ce bot Discord permet d'envoyer le caractère "ඞ" (Among Us) 2000 fois en boucle via la commande `/spam`. Il supporte l'installation sur le profil utilisateur (**User Install**), ce qui permet de l'utiliser partout.
 
 ## Fonctionnalités
-- `/spam` : Envoie 2000 fois le caractère ඞ.
-- `/reset` : Commande de réinitialisation simple.
+- `/spam` : Envoie 2000 fois le caractère ඞ, répété jusqu'à la limite de débit de Discord.
+- `/reset` : Commande de réinitialisation.
+- **User Install** : Peut être ajouté à votre compte pour être utilisé dans tous vos serveurs et DMs.
 
 ## Installation
 
@@ -14,15 +15,15 @@ Ce bot Discord permet d'envoyer le caractère "ඞ" (Among Us) 2000 fois en une 
    pip install -r requirements.txt
    ```
 3. **Configuration** :
-   - Créez un fichier `.env` à partir de `.env.example`.
-   - Remplacez `votre_token_ici` par le token de votre bot obtenu sur le [Discord Developer Portal](https://discord.com/developers/applications).
+   - Le fichier `.env` doit contenir votre `DISCORD_TOKEN`.
 4. **Lancement** :
    ```bash
    python bot.py
    ```
 
-## Configuration sur Discord Developer Portal
-1. Créez une application.
-2. Allez dans l'onglet **Bot**, récupérez le Token.
-3. Activez les **Privileged Gateway Intents** si nécessaire.
-4. Invitez le bot sur votre serveur via l'onglet **OAuth2** -> **URL Generator** (sélectionnez `bot` et `applications.commands`).
+## Configuration User Install (Discord Developer Portal)
+Pour que le bouton "Ajouter à mes applications" apparaisse :
+1. Allez dans l'onglet **Installation** de votre application.
+2. Cochez **User Install**.
+3. Dans **Install Link**, choisissez "Discord Provided Link".
+4. Dans **Default Install Settings**, ajoutez le scope `applications.commands`.
