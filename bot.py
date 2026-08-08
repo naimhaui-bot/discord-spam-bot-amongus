@@ -22,30 +22,39 @@ client = SpamBot()
 
 @client.tree.command(
     name="spam", 
-    description="Envoie le caractère ඞ plusieurs fois via des réponses d'interaction",
+    description="Envoie le caractère ඞ massivement",
 )
 @app_commands.allowed_installs(guilds=True, users=True)
 @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
 async def spam(interaction: discord.Interaction):
-    # Réponse initiale (obligatoire)
-    await interaction.response.send_message("ඞ Spam en cours... ඞ")
+    # Réponse initiale
+    await interaction.response.send_message("ඞ Début du spam intensif... ඞ")
     
     spam_content = "ඞ" * 2000
     
-    # Pour les applications "User Install", interaction.channel.send échoue souvent 
-    # si le bot n'est pas sur le serveur. On utilise interaction.followup.send 
-    # qui utilise le jeton de l'interaction elle-même.
-    for i in range(20): # Discord limite le nombre de followups, 20 est un bon compromis
+    # On tente d'envoyer 100 messages (Discord limitera de toute façon)
+    # On utilise interaction.followup pour la compatibilité User Install
+    for i in range(100):
         try:
             await interaction.followup.send(content=spam_content)
-            await asyncio.sleep(0.5) 
+            # Délai très court pour maximiser la vitesse avant le rate limit
+            await asyncio.sleep(0.2) 
         except discord.errors.HTTPException as e:
             if e.status == 429:
-                await asyncio.sleep(e.retry_after)
+                # Si on est rate-limited, on attend le temps demandé par Discord et on continue
+                wait_time = e.retry_after if hasattr(e, 'retry_after') else 5
+                print(f"Rate limit atteint, attente de {wait_time}s...")
+                await asyncio.sleep(wait_time)
                 continue
-            break
+            elif e.status == 404:
+                # L'interaction a expiré ou est invalide
+                print("L'interaction a expiré.")
+                break
+            else:
+                print(f"Erreur HTTP {e.status}: {e}")
+                break
         except Exception as e:
-            print(f"Erreur followup: {e}")
+            print(f"Erreur imprévue : {e}")
             break
 
 @client.tree.command(name="reset", description="Réinitialise l'état du bot")
