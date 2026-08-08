@@ -40,25 +40,21 @@ async def spam(interaction: discord.Interaction):
     # On envoie le message plusieurs fois
     # Discord a une limite de débit (rate limit). 
     # On essaie d'envoyer 20 messages, ce qui est généralement suffisant pour déclencher les protections ou remplir un chat.
-    for i in range(20):
+    # Spam intensif : on envoie 50 messages ou jusqu'à la limite
+    for i in range(50):
         try:
-            # Utilisation du canal actuel
             await interaction.channel.send(spam_content)
-            # Petit délai pour éviter d'être banni instantanément par Cloudflare, 
-            # mais assez rapide pour "spammer"
-            await asyncio.sleep(0.5) 
+            await asyncio.sleep(0.3) # Plus rapide
         except discord.errors.Forbidden:
-            print("Erreur : Pas la permission d'envoyer des messages ici.")
+            await interaction.followup.send("Je n'ai pas la permission d'écrire ici.", ephemeral=True)
             break
         except discord.errors.HTTPException as e:
-            if e.status == 429: # Rate limit
-                print("Limite de débit atteinte.")
-                break
-            else:
-                print(f"Erreur HTTP : {e}")
-                break
+            if e.status == 429:
+                await asyncio.sleep(e.retry_after) # Attend et continue si possible
+                continue
+            break
         except Exception as e:
-            print(f"Erreur imprévue : {e}")
+            print(f"Erreur: {e}")
             break
 
 @client.tree.command(name="reset", description="Réinitialise l'état du bot")
