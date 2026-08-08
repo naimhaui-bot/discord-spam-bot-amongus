@@ -10,51 +10,42 @@ TOKEN = os.getenv('DISCORD_TOKEN')
 
 class SpamBot(discord.Client):
     def __init__(self):
-        # Intents par défaut
         intents = discord.Intents.default()
         super().__init__(intents=intents)
         self.tree = app_commands.CommandTree(self)
 
     async def setup_hook(self):
-        # Synchronise les commandes slash globalement
         await self.tree.sync()
         print(f"Connecté en tant que {self.user} et commandes synchronisées.")
 
 client = SpamBot()
 
-# Définition des contextes pour permettre l'installation sur l'utilisateur (User Install)
-# allowed_contexts: 0=Guild, 1=Bot DM, 2=Private Channel (Group DM)
-# allowed_installs: 0=Guild Install, 1=User Install
 @client.tree.command(
     name="spam", 
-    description="Envoie le caractère ඞ plusieurs fois jusqu'à la limite",
+    description="Envoie le caractère ඞ plusieurs fois via des réponses d'interaction",
 )
 @app_commands.allowed_installs(guilds=True, users=True)
 @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
 async def spam(interaction: discord.Interaction):
-    # Réponse initiale obligatoire pour une commande slash
-    await interaction.response.send_message("Lancement du spam... ඞ", ephemeral=True)
+    # Réponse initiale (obligatoire)
+    await interaction.response.send_message("ඞ Spam en cours... ඞ")
     
     spam_content = "ඞ" * 2000
     
-    # On envoie le message plusieurs fois
-    # Discord a une limite de débit (rate limit). 
-    # On essaie d'envoyer 20 messages, ce qui est généralement suffisant pour déclencher les protections ou remplir un chat.
-    # Spam intensif : on envoie 50 messages ou jusqu'à la limite
-    for i in range(50):
+    # Pour les applications "User Install", interaction.channel.send échoue souvent 
+    # si le bot n'est pas sur le serveur. On utilise interaction.followup.send 
+    # qui utilise le jeton de l'interaction elle-même.
+    for i in range(20): # Discord limite le nombre de followups, 20 est un bon compromis
         try:
-            await interaction.channel.send(spam_content)
-            await asyncio.sleep(0.3) # Plus rapide
-        except discord.errors.Forbidden:
-            await interaction.followup.send("Je n'ai pas la permission d'écrire ici.", ephemeral=True)
-            break
+            await interaction.followup.send(content=spam_content)
+            await asyncio.sleep(0.5) 
         except discord.errors.HTTPException as e:
             if e.status == 429:
-                await asyncio.sleep(e.retry_after) # Attend et continue si possible
+                await asyncio.sleep(e.retry_after)
                 continue
             break
         except Exception as e:
-            print(f"Erreur: {e}")
+            print(f"Erreur followup: {e}")
             break
 
 @client.tree.command(name="reset", description="Réinitialise l'état du bot")
